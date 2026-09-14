@@ -21,7 +21,7 @@ Nothing listens on the LAN except Jellyfin and mDNS. Everything else is loopback
 
 ## Media
 
-`/mnt/media` is a 10 TB exFAT drive (`modules/media.nix`) mounted with the user as owner and gid 3000 (`media`), `dmask=0002` / `fmask=0113` so the whole media group can write. It's `nofail` + `x-systemd.automount`; every unit that touches it has `RequiresMountsFor = /mnt/media`, so services wait for the drive instead of writing into an empty mountpoint.
+`/mnt/media` (`modules/media.nix`) mounted with the user as owner and gid 3000 (`media`), `dmask=0002` / `fmask=0113` so the whole media group can write. It's `nofail` + `x-systemd.automount`; every unit that touches it has `RequiresMountsFor = /mnt/media`, so services wait for the drive instead of writing into an empty mountpoint.
 
 | Service | Notes |
 |---|---|
