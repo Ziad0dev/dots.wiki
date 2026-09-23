@@ -87,7 +87,7 @@ Per-user: MangoHud in `home/gaming-home.nix` (hidden by default, `Right Shift + 
 | `llm.nix` | Six llama.cpp units (Vulkan), mutually exclusive, user-startable without sudo | [Services](Services#local-llms) |
 | `ollama.nix` | Ollama (Vulkan) on `127.0.0.1:11434`, not autostarted | [Services](Services#local-llms) |
 | `backup.nix` | Daily restic of `$HOME` to `/mnt/backup/restic` | [Services](Services#backups) |
-| `storage.nix` | `/mnt/backup` (root-only, hidden from file managers) and `/mnt/newvolume` | [Services](Services#storage) |
+| `storage.nix` | `/mnt/backup` (root-only, hidden from file managers), the `/mnt/pool` mergerfs pool and its branches, `/data/scratch` (LUKS, same keyfile as `/data`) | [Services](Services#storage) |
 | `hello-page.nix` | A small Python site from `~/the-page`, published on the tailnet with `tailscale serve` | [Services](Services#hello-page) |
 
 ## Adding a module
