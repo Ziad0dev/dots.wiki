@@ -22,7 +22,7 @@ Every `dots-*` name below is a symlink to one script, `scripts/dots-compat.sh`, 
 | `dots-theme-set <name>` | `themectl set <name>` |
 | `dots-theme-bg-set <path>` | `themectl bg set <path>` |
 | `dots-toggle-idle` | Stop/start the `hypridle` user unit; prints `on`/`off` |
-| `dots-toggle-notification-silencing` | Pause/resume dunst; writes `~/.local/state/dots/notifications.json` |
+| `dots-toggle-notification-silencing` | Toggle do-not-disturb in `~/.local/state/dots/notifications.json` (the Quickshell notification service watches it) |
 | `dots-audio-input-mute` | Toggle mute on the default PipeWire source |
 | `dots-llm [status\|next\|off]` | Which LLM unit is running / cycle to the next / stop all (order: `llama-cpp llama-sec llama-agent llama-gemma llama-coder llama-fim ollama`) |
 | `dots-shell lock` | `quickshell -c lock` |
@@ -88,6 +88,7 @@ These open a floating terminal (`$DOTS_TERMINAL`, default ghostty) with window c
 | `dots-look` | `scripts/dots-look.sh` | `anim [pick\|list\|<name>]` · `shader [pick\|list\|off\|<name>]` · `blur [on\|off\|toggle\|status]` |
 | `dots-songrec` | `scripts/dots-songrec.sh` | `desktop` (default) · `mic` · `history [n]` |
 | `dots-lens` | `scripts/dots-lens.sh` | region → clipboard → lens.google.com |
+| `dots-shot` | `scripts/dots-shot.sh` | `region`/`screen`/`window` screenshot → `~/Pictures` + clipboard + notification (Open / Edit in satty) |
 | `dots-say` | `scripts/dots-say.py` | `[toggle\|stop] [text…]` — Kokoro TTS; only with `dots.tts.enable = true` |
 | `dots-mono` | `scripts/dots-mono.sh` | `on` · `off` · `toggle` · `status` |
 | `dots-usb-sound` | `scripts/dots-usb-sound.sh` | `watch` (the unit) · `on` · `off` · `toggle` · `status` |
@@ -133,7 +134,7 @@ Fish starts in vi mode and sources the themed fzf colours.
 |---|---|---|
 | `quickshell` | user | the bar; bound to `hyprland-session.target` |
 | `hypridle` | user | idle → lock → DPMS |
-| `swayosd`, `dotsDunstTheme`, `cliphist` | user | session plumbing |
+| `swayosd`, `cliphist`, `dunst` + `dotsDunstTheme` (sway only) | user | session plumbing |
 | `dots-gammastep` | user | night light (on demand) |
 | `dots-usb-sound`, `dots-screentime` | user | USB plug sounds, app focus log |
 | `gsr-replay` | user | replay buffer (on demand) |

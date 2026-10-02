@@ -9,9 +9,8 @@ SDDM (kwin greeter, dots theme)
             ├─ import WAYLAND_DISPLAY, HYPRLAND_INSTANCE_SIGNATURE, … into dbus + systemd --user
             ├─ systemctl --user start hyprland-session.target ── BindsTo graphical-session.target
             │     ├─ quickshell (rise)         ├─ swayosd-server
-            │     ├─ dotsDunstTheme            └─ hypridle, cliphist, udiskie, mpdris2, …
-            ├─ hyprpolkitagent (user unit — the binary is in libexec, not on PATH)
-            ├─ dunst, awww-daemon
+            │     │                            └─ hypridle, cliphist, udiskie, mpdris2, …
+            ├─ awww-daemon
             └─ apps: zen, sideterm, sysmon, discord, spotify, easyeffects
 ```
 
@@ -108,9 +107,12 @@ HDR: the profile runs DP-1 in 10-bit HDR permanently. That costs compositor CPU 
 
 | Keys | Action |
 |---|---|
-| `Print` | Region → satty annotator → `~/Pictures/screenshot-<timestamp>.png` |
-| `SUPER + Print` | Full screen → clipboard |
 | `SUPER + S` | Flameshot |
+| `Print` | Region (screen frozen while selecting) |
+| `SUPER + Print` | Focused monitor |
+| `SUPER + SHIFT + S` | Active window |
+
+The last three go through `dots-shot`: saved as `~/Pictures/<date>_<time>.png`, copied to the clipboard, and announced with a preview notification; click it to open, or **Edit** to annotate in satty.
 | `SUPER + ALT + R` | Arm / disarm the replay buffer |
 | `SUPER + SHIFT + R` | Save the last 5 minutes |
 
@@ -134,6 +136,7 @@ HDR: the profile runs DP-1 in 10-bit HDR permanently. That costs compositor CPU 
 | `discord`, `spotify` | Workspace 10 (silent), 0.98 opacity |
 | `org.pwmt.zathura` | Opaque, no blur, inhibits idle when fullscreen |
 | `flameshot` | Floating, pinned |
+| `com.gabm.satty` (screenshot editor) | Floating |
 
 Ghostty windows swallow what they launch (`enable_swallow`).
 
@@ -175,9 +178,10 @@ qs -c rise ipc call <target> <function>
 
 ## Notifications, OSD, clipboard
 
-- **dunst** — base config in `config/dunst/dunstrc`, colours layered on top from the rendered theme (`dunstctl reload <base> <themed>`, applied by the `dotsDunstTheme` unit at session start and by every `themectl set`).
-- **swayosd** — volume/brightness OSD; style is the rendered `swayosd.css`.
-- **cliphist** — history daemon as a user service; `SUPER + SHIFT + V` to pick.
+- **Notifications** — Quickshell is the notification daemon (`rise/NotificationService.qml`): popups under the bar on the focused monitor (`panels/NotificationPopups.qml`, hover pauses, click runs the default action, right click dismisses) and a persisted history in the notification center. `qs -c rise ipc call notifications toggle|clear`; do-not-disturb is `dots-toggle-notification-silencing`, which flips `~/.local/state/dots/notifications.json`.
+- **OSD** — `panels/OsdPanel.qml` shows volume, mic mute, output-device switches and caps lock, driven by PipeWire and the capslock LEDs, so any source of change shows it. swayosd is still used for brightness; style is the rendered `swayosd.css`.
+- **Polkit** — Quickshell is the authentication agent under Hyprland (`panels/PolkitPanel.qml`, a dimmed prompt on the focused monitor); sway still starts `hyprpolkitagent`.
+- **Clipboard** — cliphist records history (user service); `SUPER + SHIFT + V` opens the Quickshell clipboard panel (`panels/ClipboardPanel.qml`): search, image thumbnails, Enter to copy, Delete to remove, wipe with a second click.
 
 ## Recording
 
@@ -233,8 +237,8 @@ xdg-desktop-portal-hyprland with [hyprland-preview-share-picker](https://github.
 `modules/sddm.nix` builds a greeter theme called `dots` from `config/sddm/dots/`:
 
 - A centred card with the NixOS mark tinted in the theme accent, clock, password field, user/session cyclers and power buttons. Plain QtQuick — no Controls, no runtime shaders.
-- Colours are baked from `config/themes/<dots.sddm.theme>/colors.sh` at build time (the host sets `demon`). The logo is tinted and the wallpaper pre-blurred with ImageMagick **inside the derivation**.
-- With `dots.sddm.live = true` (default), `themectl set` also writes `/var/lib/dots-theme/sddm.json` and the greeter reads colours from it — so the greeter follows your theme without a rebuild. The wallpaper stays baked; the greeter runs as `sddm` and can't read your home.
+- Colours are baked from `config/themes/<dots.sddm.theme>/colors.sh` at build time (the host sets `demon`), and the theme wallpaper is pre-blurred with ImageMagick **inside the derivation**. The logo is baked white and tinted with the accent in QML (`MultiEffect`), so it follows live colours too.
+- With `dots.sddm.live = true` (default), `themectl set` also writes `/var/lib/dots-theme/sddm.json` and the greeter reads colours from it — so the greeter follows your theme without a rebuild. The greeter runs as `sddm` and can't read your home, so `dots-set-wallpaper` also renders a blurred, dimmed copy of every new wallpaper to `/var/lib/dots-theme/wallpaper.jpg` and points `sddm.json` at it; the baked wallpaper is the fallback.
 
 | Option | Default | |
 |---|---|---|
