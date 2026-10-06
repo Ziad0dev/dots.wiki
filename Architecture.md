@@ -53,7 +53,7 @@ When home-manager rides on a system (`mk.nixos`, `mk.darwin`) it runs with `useG
 | `hyprland` | compositor + portal, NixOS module | hyprland.cachix.org substituter configured |
 | `hyprland-preview-share-picker` | screenshare picker for xdph | |
 | `zen-browser`, `helium` | browsers | |
-| `nixcord` | Discord + Vencord + OpenASAR | `nixpkgs-nixcord` input also pinned to ours |
+| `nixcord` | Discord + Vencord + OpenASAR | its `nixpkgs-packages` and `nixpkgs-ci` inputs also follow ours |
 | `obsidian-extensions` | overlay: `obsidianPlugins`, `obsidianThemes` | |
 | `zig-overlay`, `zls` | Zig 0.16.0 + matching zls | overlay provides `pkgs.zigpkgs` |
 | `nix-index-database` | prebuilt nix-index DB, powers `,` | |
@@ -107,6 +107,7 @@ Declared twice, in two namespaces, both defaulting to `~/dots`:
 | `~/.local/state/dots/theme/current` | `themectl set` | `themectl current`, `next`, `prev` |
 | `~/.local/state/dots/theme/wallpaper` | `dots-set-wallpaper` | `dots-current-wallpaper`, pickers |
 | `~/.local/state/dots/shell/current/` | `themectl` (`shell_compat`) | Quickshell Rise and the lock screen: `theme/colors.sh`, `background`, `theme.name` |
+| `~/.local/state/dots/shell/settings.json` | Quickshell Rise (control panel toggles) | Rise on start — one key per setting, validated per key; migrated once from the old `~/.cache/quickshell_*` files |
 | `~/.local/state/dots/indicators/` | hypridle, gammastep units | bar widgets (`stay-awake`, `nightlight`) |
 | `~/.local/state/dots/voxtype/` | `voxtype` | bar widget (`phase`), model choice |
 | `/var/lib/dots-theme/sddm.json` | `themectl` (`sddm_compat`) | the SDDM greeter, before login |
