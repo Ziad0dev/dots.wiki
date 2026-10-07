@@ -28,21 +28,20 @@ The desktop output is built for one box. On anything else, go through this list 
 |---|---|---|
 | `hosts/nixos/hardware-configuration.nix` | LUKS root, `/data` (LUKS2 via crypttab + keyfile), `/boot` | Replace wholesale |
 | `hosts/nixos/configuration.nix` | `hardware.nvidia` block, `fixZstdRefs pkgs.nvidia_cachyos-bore` | NVIDIA + CachyOS kernel only; drop on other GPUs |
-| `hosts/nixos/configuration.nix` | `uid = 1001` | `DOCKER_HOST` in `home/profiles/linux-desktop.nix` hardcodes `/run/user/1001` |
 | `hosts/nixos/configuration.nix` | timezone, locale, `dots.sddm.theme` | |
 | `modules/gaming.nix` | `boot.kernelPackages = linuxPackages_cachyos-bore` | Kernel choice lives here, not in the host |
 | `modules/storage.nix`, `modules/media.nix` | exFAT drives by UUID, pool disks by label (`pool1`…), `/data/scratch` by partlabel | `nofail`, so missing drives don't block boot |
 | `modules/lan.nix` | `lanInterface = "enp5s0"` | Jellyfin ports are opened on this interface only |
-| `modules/recording.nix` | `monitor = "DP-1"` | Replay buffer captures nothing if the output doesn't exist |
+| `hosts/nixos/configuration.nix` | `dots.recording.monitor = "DP-1"` | Replay buffer captures nothing if the output doesn't exist (manual recordings take the focused output) |
 | `modules/performance.nix` | `cpuProfile`, `pl1Watts` / `pl2Watts` | Intel RAPL limits for a 12400F |
 | `config/hypr/hyprland.lua` | `monitorProfiles`, workspace → monitor rules | Unknown outputs fall back to `preferred/auto` |
 | `home/profiles/linux-desktop.nix` | MPD `hw:CARD=G30`, udiskie ignore list | Bit-perfect DAC output, drive UUIDs |
 | `modules/vpn.nix` | qBittorrent `AuthSubnetWhitelist`, Mullvad DNS | |
-| `modules/hello-page.nix` | expects `~/the-page/app.py` | Restarts every 5 s if the app isn't there — drop the module on other machines |
+| `modules/hello-page.nix` | expects `~/the-page/app.py` | Skipped (`ConditionPathExists`) when the app isn't there |
 
 ### Files that must exist out-of-band
 
-Nothing secret is in the store. These are created by hand once:
+Nothing secret is in the store. These are created by hand once — or, for the first three secrets, kept encrypted in the repo instead: [Secrets](Secrets).
 
 | Path | Used by | Notes |
 |---|---|---|
@@ -59,11 +58,52 @@ Also: `sudo tailscale up` once — Jellyfin's remote access, the qBittorrent/Pro
 
 ### First login
 
-```fish
-themectl set kanagawa
+The first activation renders `dots.theme` (oxocarbon), so the session starts themed. Pick another with `themectl set kanagawa` — see [Theming](Theming).
+
+## A new machine: disko + `dots-install`
+
+`lib/disko.nix` is a one-disk layout (ESP + LUKS2 + btrfs subvolumes; with `impermanence = true`, `/` is a tmpfs and state lives in `/persist`). A host imports it with its disk:
+
+```nix
+imports = [
+  inputs.disko.nixosModules.disko
+  (import ../../lib/disko.nix { device = "/dev/nvme0n1"; impermanence = true; })
+];
 ```
 
-Until a theme has been rendered, `~/.local/state/dots/theme/` is empty. Everything that includes from it is written to tolerate that (Ghostty's `config-file = ?…`, Hyprland's `pcall(dofile …)`, Neovim's oxocarbon fallback), but borders, the bar and the lock screen look default until you run it. See [Theming](Theming).
+Add the host to `dots.installer.hosts` (next to `vm` in `flake.nix`), build the ISO and write it to a stick:
+
+```fish
+nix build .#nixosConfigurations.installer.config.system.build.isoImage
+sudo dd if=result/iso/*.iso of=/dev/sdX bs=4M status=progress oflag=sync
+```
+
+Boot it and run `dots-install <host> [--age-key FILE]`. It asks for the disk passphrase, partitions and formats (erasing the disk), puts the age key where the host's `dots.secrets.keyFile` expects it, and installs the prebuilt system — offline, nothing is built. The desktop itself is not on disko: its disks hold `/data`, and a layout that can wipe them isn't worth having around.
+
+### Testing in a VM
+
+`nixosConfigurations.vm` is the whole path in miniature. The quick check boots its config in a NixOS test:
+
+```fish
+nix build .#checks.x86_64-linux.vm -L
+```
+
+The full one installs it from the ISO onto a blank disk under QEMU (UEFI from `OVMF.fd`):
+
+```fish
+qemu-img create -f qcow2 vm.qcow2 20G
+cp (nix build --print-out-paths nixpkgs#OVMF.fd)/FV/OVMF_VARS.fd vars.fd; chmod +w vars.fd
+set ovmf (nix build --print-out-paths nixpkgs#OVMF.fd)/FV/OVMF_CODE.fd
+qemu-system-x86_64 -enable-kvm -m 4096 -smp 4 -machine q35 \
+  -drive if=pflash,format=raw,readonly=on,file=$ovmf -drive if=pflash,format=raw,file=vars.fd \
+  -drive file=vm.qcow2,if=virtio -cdrom result/iso/*.iso
+# in the ISO:
+sudo dots-install vm --age-key /etc/dots/hosts/vm/test-age-key.txt
+```
+
+Then boot without `-cdrom`, give the disk passphrase, and log in as `ziad0dev` / `dots` (the password comes from `secrets/vm.yaml`). Anything written outside `/home`, `/nix` and the persisted paths is gone after a reboot.
+
+`tests/iso-install.py` does all of that unattended over the serial console — install, LUKS unlock, login, secrets, home-manager, theme, then a second boot to check that `/` was reset and `/var/log`, `/home` and `machine-id` were kept. Usage is in its header.
 
 ## macOS
 
@@ -72,7 +112,7 @@ git clone https://github.com/Ziad0dev/dots ~/dots
 sudo nix run github:nix-darwin/nix-darwin/master#darwin-rebuild -- switch --flake ~/dots#mac
 ```
 
-Rebuild afterwards with `sudo darwin-rebuild switch --flake ~/dots#mac`. The `update` abbrev on darwin expands to `nh darwin switch`, but nh is only installed by the NixOS host — see [rough edges](Troubleshooting#known-rough-edges). Homebrew is declared in `hosts/darwin/default.nix` but `enable = false`.
+Rebuild afterwards with `sudo darwin-rebuild switch --flake ~/dots#mac`. The `update` abbrev on darwin expands to `nh darwin switch`; home-manager installs nh there. Homebrew is declared in `hosts/darwin/default.nix` but `enable = false`.
 
 ## Any other Linux
 
@@ -81,7 +121,7 @@ git clone https://github.com/Ziad0dev/dots ~/dots
 nix run github:nix-community/home-manager -- switch --flake ~/dots#ziad0dev@linux
 ```
 
-Rebuild afterwards with `home-manager switch --flake ~/dots#ziad0dev@linux` — the base profile enables `programs.home-manager`, so the CLI is on PATH. As on macOS, the `update` abbrev assumes nh.
+Rebuild afterwards with `home-manager switch --flake ~/dots#ziad0dev@linux` — the base profile enables `programs.home-manager`, so the CLI is on PATH. `update` expands to `nh home switch -c ziad0dev@linux` (the output you switched to), and home-manager installs nh.
 
 On a fresh upstream Nix install, prefix with `nix --extra-experimental-features 'nix-command flakes'` until flakes are enabled.
 
@@ -94,7 +134,11 @@ dots.repoPath = "/path/to/dots";                               # NixOS, drives n
 home-manager.users.<you>.dots.repoPath = "/path/to/dots";      # HM, drives every config/ symlink
 ```
 
-For standalone home-manager, `mk.home` takes a `repoPath` argument. Some scripts still assume `~/dots` — see [Troubleshooting → rough edges](Troubleshooting#known-rough-edges).
+For standalone home-manager, `mk.home` takes a `repoPath` argument. Scripts get the path baked in at build time, so nothing else needs it.
+
+### No checkout at all
+
+Set `dots.liveConfig = false` and every linked config comes from the flake source in the store instead of `repoPath` — see [Architecture](Architecture#live-config-dotslink-and-dotsliveconfig).
 
 ---
 <sub>Source: [`docs/install.md`](https://github.com/Ziad0dev/dots/blob/main/docs/install.md)</sub>

@@ -11,6 +11,7 @@ themectl set auto ~/x.jpg     # …or from a given image
 themectl next                 # / prev — alphabetical, wraps
 themectl current
 themectl reload               # re-render the current theme (after editing a template)
+themectl render               # same files, but no app reloads and no wallpaper change
 
 themectl bg                   # print current wallpaper
 themectl bg next              # / prev — cycles ~/Pictures/wallpapers
@@ -18,6 +19,10 @@ themectl bg set ~/Pictures/wallpapers/x.jpg
 ```
 
 Or: `SUPER + CTRL + SHIFT + Space` (theme picker), `SUPER + SHIFT + T` (next theme), `SUPER + E` (wallpaper picker), `SUPER + CTRL + E` (next wallpaper).
+
+themectl is in every profile (`home/themectl.nix`), so the minimal one's prompt, fzf, tmux, Neovim and btop are themed too.
+
+A fresh home gets `dots.theme` (oxocarbon) on its first activation, so nothing starts unstyled. With `dots.liveConfig = false` the rendered files and links point into the generation's store path, so every switch also runs `themectl render`.
 
 ## What `themectl set <name>` does
 
@@ -72,7 +77,7 @@ Templates use `${key}` for `#rrggbb`, `${key_hex}` for the bare hex (Hyprland's 
 | `tmux.conf.in` | `tmux.conf` | `source-file -q` at the end of `config/tmux/tmux.conf`; re-sourced on switch |
 | `cava.in` | `cava` | linked as `~/.config/cava/config` (`home/theming.nix`) |
 | `zen-palette.css.in` | `zen-palette.css` | `--dots-*` custom properties, `@import`ed by `config/zen/userContent.css` for the per-site styles in `config/zen/sites/` |
-| `share-picker.css.in` | `share-picker.css` | rendered; the stylesheet include in `config/hyprland-preview-share-picker/config.yaml` is currently commented out |
+| `share-picker.css.in` | `share-picker.css` | `stylesheets:` in `config/hyprland-preview-share-picker/config.yaml` |
 
 Not template-driven but still themed:
 
@@ -95,7 +100,7 @@ themectl set mytheme
 
 No rebuild — themectl reads the working tree directly. `git add` it when you're happy.
 
-Every key must be present. themectl runs under `set -u`, so a missing key aborts each template with `unbound variable` and leaves the previous theme's rendered files where they were — copying an existing palette and editing values is the safe way to start.
+Every key must be present. `themectl set` checks before rendering and refuses with `theme '<name>' is missing palette keys: …`, leaving the previous theme in place — copying an existing palette and editing values is the safe way to start.
 
 A rebuild *is* needed if you make the new theme `dots.sddm.theme` or `dots.theme`, since those are baked.
 

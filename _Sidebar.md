@@ -21,4 +21,5 @@
 
 **More**
 
+- [Secrets](Secrets)
 - [Secure Boot](Secure-Boot)

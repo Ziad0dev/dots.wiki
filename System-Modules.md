@@ -31,7 +31,8 @@ The package test for the system list: root needs it, a system service needs it, 
 | `performance.nix` | 8 GiB swapfile + zram at priority 100, `swappiness 180` / `page-cluster 0` (zram tuning), dirty-bytes caps, inotify limits, systemd-oomd on user slices, nix-daemon `MemoryMax 75%` + OOM score 500, `max-jobs 3` / `cores 4`, journald caps, CPU profile (below), RAPL limits, cpupower + turbostat |
 | `dev.nix` | `programs.nh` (flake = `dots.repoPath`), nh's GC timer `--keep 3 --keep-since 4d`, `warn-dirty = false` |
 | `cleanup.nix` | Coredump storage capped at 1 GiB |
-| `secrets.nix` | secretspec, pass, gnupg agent with pinentry-qt, bitwarden-cli |
+| `secrets.nix` | secretspec, pass, gnupg agent with pinentry-qt, bitwarden-cli, sops + age; sops-nix behind `dots.secrets.enable` (off on the desktop). See [Secrets](Secrets) |
+| `impermanence.nix` | `dots.impermanence.enable` (off on the desktop): root on tmpfs, `/var/log`, `/var/lib/{nixos,systemd}`, NM connections and `machine-id` kept in `/persist`, immutable users. Needs the matching disk layout (`lib/disko.nix`) |
 
 #### CPU profile (`performance.nix`)
 
@@ -55,7 +56,7 @@ The package test for the system list: root needs it, a system service needs it, 
 | `audio.nix` | PipeWire (ALSA incl. 32-bit, Pulse, JACK, WirePlumber), rtkit; clock allowed at 44.1/48/88.2/96/176.4/192 kHz so bit-perfect playback doesn't resample; resample quality 10 |
 | `hdr.nix` | libplacebo; `DXVK_HDR=1`, `PROTON_ENABLE_WAYLAND=1`, `PROTON_ENABLE_HDR=1` |
 | `recording.nix` | gpu-screen-recorder (with the capability wrapper), GTK front-end, the `gsr-replay` user unit, `/data/replays`. See [Desktop → recording](Desktop#recording) |
-| `flatpak.nix` | Flatpak + the `flatpak-managed` reconciler. See [Services → flatpak](Services#flatpak) |
+| `flatpak.nix` | Flatpak itself + `flatpak-nvidia-gl`; apps are in `home/flatpak.nix`. See [Services → flatpak](Services#flatpak) |
 | `foreign.nix` | Running non-Nix binaries: nix-ld, AppImage binfmt, an `fhs` shell, distrobox, steam-run. See [Development → foreign binaries](Development#foreign-binaries) |
 
 ### Gaming

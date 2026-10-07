@@ -62,7 +62,7 @@ These open a floating terminal (`$DOTS_TERMINAL`, default ghostty) with window c
 
 | Command | Does |
 |---|---|
-| `dots-capture-screenrecording` | Start recording DP-1 (HEVC, desktop + EasyEffects audio) to `~/Videos` as transient unit `dots-gsr`; `DOTS_GSR_ARGS` replaces the capture flags |
+| `dots-capture-screenrecording` | Start recording the focused output (HEVC, desktop + EasyEffects audio) to `~/Videos` as transient unit `dots-gsr`; `DOTS_GSR_ARGS` replaces the capture flags |
 | `dots-capture-screenrecording --stop` | Stop `dots-gsr` (SIGINT, so the mp4 is finalised) |
 | `dots-capture-screenrecording --save-replay` | Dump the replay buffer if `gsr-replay` is armed |
 | `dots-swayosd-client`, `dots-swayosd-brightness` | Pass through to `swayosd-client` (no-op if missing) |
@@ -124,7 +124,7 @@ These open a floating terminal (`$DOTS_TERMINAL`, default ghostty) with window c
 | `dnx <files…>` | Transcode to DNxHR HQ `.mov` for DaVinci Resolve |
 | `y` | yazi, `cd`s to where you quit |
 | `gpu-check` | running `llama-*` units + `ollama ps` |
-| `gpu-free` | stop every `llama-*` unit |
+| `gpu-free` | stop every `llama-*` unit and unload Ollama's models |
 
 Fish starts in vi mode and sources the themed fzf colours.
 
@@ -139,7 +139,8 @@ Fish starts in vi mode and sources the themed fzf colours.
 | `dots-usb-sound`, `dots-screentime` | user | USB plug sounds, app focus log |
 | `gsr-replay` | user | replay buffer (on demand) |
 | `dots-gsr` | user, transient | manual screen recording |
-| `flatpak-managed` | user | flatpak reconciler, at login |
+| `flatpak-managed-install` | user | nix-flatpak: declared apps, after each switch |
+| `flatpak-nvidia-gl` | user | GL extension for the loaded NVIDIA driver, at login |
 | `mpd`, `mpdris2` | user | music |
 | `dots-ai-usage.timer`, `dots-thumb-prune.timer`, `flatpak-prune.timer` | user | housekeeping |
 | `llama-cpp`, `llama-sec`, `llama-agent`, `llama-gemma`, `llama-coder`, `llama-fim`, `ollama` | system | LLMs, startable without sudo |
