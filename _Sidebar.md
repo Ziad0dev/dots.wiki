@@ -18,3 +18,7 @@
 
 - [Troubleshooting](Troubleshooting)
 - [Nix Cheatsheet](Nix-Cheatsheet)
+
+**More**
+
+- [Secure Boot](Secure-Boot)
