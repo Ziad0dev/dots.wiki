@@ -41,7 +41,7 @@ mk.darwin { hostname, username, system ? "aarch64-darwin", profile ? "desktop", 
 mk.home   { name, username, system, profile ? "minimal", repoPath ? null, homeDirectory ? null, modules ? [ ] }
 ```
 
-When home-manager rides on a system (`mk.nixos`, `mk.darwin`) it runs with `useGlobalPkgs`, `useUserPackages`, `backupFileExtension = "backup"` and `overwriteBackup` (a second clash on the same file replaces the old `.backup` instead of failing the activation). There is no separate `home-manager switch` on the desktop — one `nh os switch` activates both, and one rollback reverts both.
+When home-manager rides on a system (`mk.nixos`, `mk.darwin`) it runs with `useGlobalPkgs`, `useUserPackages`, `backupFileExtension = "backup"` and `overwriteBackup` (a second clash on the same file replaces the old `.backup` instead of failing the activation). There is no separate `home-manager switch` on the desktop — one `nh os switch --impure` activates both, and one rollback reverts both.
 
 `mk.home` imports nixpkgs itself (`mkPkgs`) with `allowUnfree` and `lib/overlays.nix`.
 
@@ -58,7 +58,7 @@ When home-manager rides on a system (`mk.nixos`, `mk.darwin`) it runs with `useG
 | `zen-browser`, `helium` | browsers | |
 | `nixcord` | Discord + Vencord + OpenASAR | its `nixpkgs-packages` and `nixpkgs-ci` inputs also follow ours |
 | `obsidian-extensions` | overlay: `obsidianPlugins`, `obsidianThemes` | |
-| `zig-overlay`, `zls` | Zig 0.16.0 + matching zls | overlay provides `pkgs.zigpkgs` |
+| `zig-overlay`, `zls` | Retained optional Zig/ZLS inputs | System overlay and packages are paused until a compatible pair builds; see [Development](Development#where-toolchains-come-from) |
 | `nix-index-database` | prebuilt nix-index DB, powers `,` | |
 | `nix-flatpak` | declarative user flatpaks (`home/flatpak.nix`) | no inputs of its own |
 | `vpn-confinement` | `vpnNamespaces` NixOS module | |
@@ -114,7 +114,7 @@ Files linked to `~/.local/state/dots/theme/*` instead of `config/` (btop theme, 
 
 `dots.src` (home-manager, read-only) is where `config/` is *read* from at runtime: `repoPath` in live mode, a store copy of just `config/` in pure mode (so unrelated repo edits don't rebuild it). themectl's palettes and templates, fastfetch art and the theme pickers (`DOTS_DIR` in the Quickshell unit) use it. Scripts under `config/quickshell/rise/scripts` are reached through `~/.config/quickshell/rise`, which is right in both modes.
 
-How rebuild abbrevs are chosen: `update` is `nh os switch` when home-manager rides on NixOS, `nh darwin switch` on nix-darwin, and `nh home switch -c <output>` for a standalone `homeConfigurations` output (`mk.home` passes its attribute name). Off NixOS, home-manager installs nh itself.
+How rebuild abbrevs are chosen: `update` is `nh os switch --impure` when home-manager rides on this NixOS host (its SOPS file lives outside the repo), `nh darwin switch` on nix-darwin, and `nh home switch -c <output>` for a standalone `homeConfigurations` output (`mk.home` passes its attribute name). Off NixOS, home-manager installs nh itself.
 
 ## Runtime state
 
@@ -134,7 +134,7 @@ How rebuild abbrevs are chosen: `update` is `nh os switch` when home-manager rid
 | File | Is | Used by |
 |---|---|---|
 | `mk.nix` | output builders | `flake.nix` |
-| `overlays.nix` | `[ zig-overlay, obsidian-extensions ]` | NixOS host, `mk.home` |
+| `overlays.nix` | `[ obsidian-extensions, local package overlays ]` | NixOS host, `mk.home`; Zig overlay paused |
 | `hardening.nix` | plain attrset of systemd sandbox options | `vpn.nix`, `media.nix`, `media-extras.nix`, `hello-page.nix` — each merges its own exceptions over it |
 | `vpn-ready.nix` | function `pkgs: script` — waits (up to 80 s, never fails) until DNS works inside the VPN namespace | `vpn.nix` |
 | `disko.nix` | function `{ device, impermanence ? false }: module` — ESP + LUKS2 + btrfs | `hosts/vm`, new hosts ([Getting started](Getting-Started#a-new-machine-disko--dots-install)) |
