@@ -84,8 +84,8 @@ Per-user: MangoHud in `home/gaming-home.nix` (hidden by default, `Right Shift + 
 | `vpn.nix` | WireGuard namespace `wg`; qBittorrent, Prowlarr, FlareSolverr confined to it | [Services](Services#vpn-namespace) |
 | `mullvad.nix` | Mullvad daemon + GUI for the host; systemd-resolved with LLMNR off | |
 | `lan.nix` | Jellyfin ports on the LAN interface only | |
-| `llm.nix` | Eight llama.cpp units (CUDA, sm_86), mutually exclusive, user-startable without sudo | [Services](Services#local-llms) |
-| `ollama.nix` | Ollama (Vulkan) on `127.0.0.1:11434`, starts at boot, loads models on demand | [Services](Services#local-llms) |
+| `llm.nix` | Eight llama.cpp units (CUDA, sm_120), mutually exclusive, user-startable without sudo | [Services](Services#local-llms) |
+| `ollama.nix` | Ollama (Vulkan) on `127.0.0.1:11434`, Qwen2.5-Coder 14B + 7B, starts at boot, loads models on demand | [Services](Services#local-llms) |
 | `backup.nix` | Daily restic of `$HOME`, quiesced media/download application state and the Secure Boot keys to `/mnt/backup/restic-new` | [Services](Services#backups) |
 | `arr-automation.nix` | Clears stale *arr indexer backoff at boot and once the VPN path works again, a daily backlog search, and the `arr-status` command | [Services](Services#vpn-namespace) |
 | `storage.nix` | Independent `/mnt/backup` exFAT drive (root-only, hidden from file managers) | [Services](Services#storage) |
