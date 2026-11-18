@@ -13,6 +13,7 @@ set of project templates.
 | [Architecture](Architecture) | You want to know how the flake, hosts, modules and home profiles fit together |
 | [System modules](System-Modules) | Looking up what a file in `modules/` owns |
 | [Services](Services) | Media stack, VPN namespace, local LLMs, backups, mounts, ports |
+| [Offline](Offline-Knowledge-Maps-And-AI-Without-The-Internet) | The offline library, planet map, local AI and the rebuild-without-internet archive |
 | [Desktop](Desktop) | Hyprland, keybinds, the Quickshell bar, lock/idle, recording, dictation |
 | [Theming](Theming) | `themectl`, palette format, templates, adding a theme |
 | [Development](Development) | Languages, editors, templates, tool flakes, the agent VM, foreign binaries |
