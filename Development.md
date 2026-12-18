@@ -44,7 +44,7 @@ Documented in [`config/nvim/README.md`](https://github.com/Ziad0dev/dots/blob/ma
 
 Core network/security (`nmap`, `tcpdump`, `wireshark`, `hexyl`, `jq`, …) and maths/verification (`z3`, `graphviz`, `gnuplot`, `pandoc`) tools are declared directly as typed `pkgs.*` entries in `home/profiles/base.nix`; reverse-engineering and binary analysis tools (`ghidra-bin`, `ida-free`, `rizin`, `radare2`, `gdb`, `pwntools`, `aflplusplus`, …) live in `home/reversing.nix`.
 
-`pkgs/superwhisper` + `home/superwhisper.nix` package the Superwhisper Linux release (`services.superwhisper.enable`, `package`, `hyprlandBindingsFile`). `home/profiles/linux-desktop.nix` imports and enables it; see [Desktop](Desktop#dictation).
+The upstream `superwhisper` flake input (`overlays.default`) + `home/superwhisper.nix` provide the Superwhisper Linux release (`services.superwhisper.enable`, `package`, `hyprlandBindingsFile`). `home/profiles/linux-desktop.nix` imports and enables it; see [Desktop](Desktop#dictation).
 
 ## Foreign binaries
 
